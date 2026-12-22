@@ -1,0 +1,24 @@
+# The three research areas. Every project and publication points to one of these ids.
+# tagline: shown on the home page button. keyword: shown in parentheses next to it.
+# label: short name used on filter chips and card tags.
+- id: aied
+  label: AIED
+  keyword: AIED
+  tagline: AI for Better Learning
+  name: AI in Education
+  summary: AI for students and educators.
+  order: 1
+- id: hci
+  label: A11y
+  keyword: Accessibility
+  tagline: AI for Everyone
+  name: Accessibility and Human–AI Interaction
+  summary: Accessibility audits and help for users.
+  order: 2
+- id: ax
+  label: AX
+  keyword: AX
+  tagline: AI for Industrial Innovation
+  name: AI Transformation in Manufacturing
+  summary: Human–AI workflows for industrial data and quality control.
+  order: 3

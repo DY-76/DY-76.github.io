@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import PublicationList from '../components/PublicationList.astro';
+import { getCollection, getEntry } from 'astro:content';
+
+const me = (await getEntry('profile', 'me'))!.data;
+const items = (await getCollection('cv')).sort((a, b) => a.data.order - b.data.order);
+const themes = new Map((await getCollection('themes')).map((t) => [t.id, t.data]));
+const projects = (await getCollection('projects')).sort(
+  (a, b) => (themes.get(a.data.theme)!.order - themes.get(b.data.theme)!.order) || a.data.order - b.data.order,
+);
+const section = (s: string) => items.filter((i) => i.data.section === s);
+const sections = [
+  { key: 'education', label: 'Education' },
+  { key: 'patents', label: 'Patents' },
+  { key: 'honors', label: 'Honors' },
+];
+---
+<Base title="CV" page="cv">
+  <div class="wrap">
+  <section class="head">
+    <div>
+      <h1>{me.name}</h1>
+      <p>{me.role}, {me.affiliation}</p>
+      <p><a href={`mailto:${me.email}`}>{me.email}</a></p>
+    </div>
+    <button type="button" class="pill print" onclick="window.print()">Save as PDF</button>
+  </section>
+
+  {sections.map((s) => (
+    <section class="row">
+      <h2>{s.label}</h2>
+      <ul class="entries">
+        {section(s.key).map((i) => (
+          <li>
+            <span class="period">{i.data.period}</span>
+            <div>
+              <p class="t">{i.data.title}</p>
+              {i.data.detail && <p class="d">{i.data.detail}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+  ))}
+
+  <section class="row">
+    <h2>Publications</h2>
+    <PublicationList filterable={false} />
+  </section>
+
+  <section class="row">
+    <h2>Research projects</h2>
+    <ul class="entries">
+      {projects.map((p) => (
+        <li>
+          <span class="period">{p.data.years}</span>
+          <div>
+            <p class="t"><span class={`dot ${p.data.theme}`} aria-hidden="true"></span> {p.data.title}{p.data.partner && <span class="d">, {p.data.partner}</span>}</p>
+            <p class="d">{p.data.summary}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="row">
+    <h2>Earlier projects</h2>
+    <ul class="entries">
+      {section('earlier').map((i) => (
+        <li>
+          <span class="period">{i.data.period}</span>
+          <div><p class="t">{i.data.title}</p><p class="d">{i.data.detail}</p></div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="row">
+    <h2>Skills</h2>
+    <ul class="entries">
+      {section('skills').map((i) => (
+        <li>
+          <span class="period">{i.data.title}</span>
+          <p class="t">{i.data.detail}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  </div>
+</Base>
+
+<style>
+  .head { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; padding: 48px 0 40px; }
+  h1 { margin: 0 0 12px; font-size: clamp(48px, 7vw, 96px); font-weight: 450; letter-spacing: -0.04em; line-height: 1; }
+  .head p { margin: 2px 0 0; color: var(--muted); }
+    .entries { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; max-width: 820px; }
+  .entries li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 16px; }
+  .entries p { margin: 0; }
+  .period { color: var(--muted); font-size: 15px; }
+  .t { font-weight: 500; }
+  .d { color: var(--muted); font-weight: 400; }
+  .t .dot { margin-right: 4px; vertical-align: 1px; }
+  @media (max-width: 760px) { .head { flex-direction: column; align-items: flex-start; } .entries li { grid-template-columns: 1fr; gap: 2px; } }
+
+  @media print {
+    :global(.site-header), :global(.site-footer), .print { display: none; }
+    :global(body) { font-size: 10.5pt; }
+    :global(.row) { padding: 14px 0; break-inside: avoid-page; }
+    .head { padding: 0 0 12px; }
+    h1 { font-size: 26pt; }
+    :global(a) { text-decoration: none; }
+  }
+</style>

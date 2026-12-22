@@ -1,0 +1,19 @@
+{
+  "name": "dy-76.github.io",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@fontsource-variable/google-sans-flex": "^5.3.5",
+    "astro": "^5.18.2",
+    "lucide-static": "^1.94.0"
+  },
+  "devDependencies": {
+    "simple-icons": "^16.41.0"
+  }
+}

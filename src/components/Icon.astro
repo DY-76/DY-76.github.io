@@ -1,0 +1,29 @@
+---
+// One icon set for the whole site: Lucide (line icons) plus three brand marks.
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const req = createRequire(import.meta.url);
+const read = (spec: string) => { try { return readFileSync(req.resolve(spec), 'utf8'); } catch { return undefined; } };
+const github = read('simple-icons/icons/github.svg')!;
+const scholar = read('simple-icons/icons/googlescholar.svg')!;
+
+const linkedin = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor"/><rect x="6" y="10" width="2.6" height="8" fill="var(--li-in, #f1efea)"/><circle cx="7.3" cy="6.8" r="1.6" fill="var(--li-in, #f1efea)"/><path d="M11 10h2.5v1.2c.5-.9 1.6-1.4 2.8-1.4 2.2 0 3 1.4 3 3.6V18h-2.6v-4.1c0-1-.3-1.8-1.3-1.8-1.1 0-1.8.8-1.8 2V18H11z" fill="var(--li-in, #f1efea)"/></svg>`;
+const brands: Record<string, string> = { github, scholar, linkedin };
+
+interface Props { name: string; size?: number; label?: string; class?: string }
+const { name, size = 20, label, class: cls } = Astro.props;
+
+let svg = brands[name] ?? read(`lucide-static/icons/${name}.svg`);
+if (!svg) throw new Error(`Unknown icon: ${name}`);
+svg = svg
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .replace(/<title>[\s\S]*?<\/title>/g, '')
+  .replace(/<svg[^>]*>/, (tag) => tag.replace(/\s(width|height|class|role)="[^"]*"/g, ''))
+  .replace('<svg', `<svg width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"'} focusable="false"`);
+if (brands[name] && name !== 'linkedin') svg = svg.replace('<svg', '<svg fill="currentColor"');
+---
+<span class:list={['icon', cls]} set:html={svg} />
+
+<style>
+  .icon { display: inline-flex; flex: none; line-height: 0; }
+</style>

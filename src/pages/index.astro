@@ -1,0 +1,487 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Art from '../components/Art.astro';
+import Shapes from '../components/Shapes.astro';
+import PublicationList from '../components/PublicationList.astro';
+import { getCollection, getEntry } from 'astro:content';
+import { usd } from '../lib/money';
+
+const me = (await getEntry('profile', 'me'))!.data;
+const themes = (await getCollection('themes')).sort((a, b) => a.data.order - b.data.order);
+const themeOrder = new Map(themes.map((t) => [t.id, t.data.order]));
+const themeLabel = new Map(themes.map((t) => [t.id, t.data.label]));
+const projects = (await getCollection('projects')).sort(
+  (a, b) => (themeOrder.get(a.data.theme)! - themeOrder.get(b.data.theme)!) || a.data.order - b.data.order,
+);
+const pubs = (await getCollection('publications')).sort((a, b) => b.data.year - a.data.year);
+const pubById = new Map(pubs.map((p) => [p.id, p.data]));
+const news = (await getCollection('news')).sort((a, b) => b.data.date.localeCompare(a.data.date));
+
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const say = (n: number) => words[n] ?? String(n);
+const Say = (n: number) => { const w = say(n); return w[0].toUpperCase() + w.slice(1); };
+const href = (p: { doi?: string; url?: string }) => (p.doi ? `https://doi.org/${p.doi}` : p.url);
+const fmtDate = (d: string) => {
+  if (d.includes('–')) return d;
+  const [y, m] = d.split('-').map(Number);
+  if (!m) return String(y);
+  return new Date(y, m - 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+};
+const newsIcon = { paper: 'file-text', talk: 'mic', award: 'award', patent: 'stamp' } as const;
+const themeBlob = { aied: 'var(--aied-blob)', hci: 'var(--hci-blob)', ax: 'var(--ax-blob)' } as const;
+---
+<Base dark>
+  <!-- Hero -->
+  <section class="hero" data-scene aria-labelledby="hero-name">
+    <Shapes pointer shapes={[
+      { sides: 6, fill: 'var(--aied-blob)', ink: '#0d1326', x: 0.08, y: 0.3, size: 0.2, round: 0.28, spin: 1, phase: 0.4 },
+      { sides: 0, fill: 'var(--hci-blob)', ink: '#0d1326', x: 0.44, y: 0.2, size: 0.13, spin: 1, drift: 1.4, phase: 4 },
+      { sides: 3, fill: 'var(--ax-blob)', ink: '#0d1326', x: 0.93, y: 0.86, size: 0.22, round: 0.35, spin: -0.8, phase: 2.1 },
+      { sides: 0, fill: 'var(--hci-blob)', ink: '#0d1326', x: 0.58, y: 0.9, size: 0.06, drift: 2, phase: 1.2 },
+    ]} />
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1 id="hero-name" data-ink>{me.name}</h1>
+        <p class="role">{me.role}, HAI Lab, SeoulTech</p>
+        <p class="intro" data-ink>{me.intro}</p>
+        <p class="interest-label">My interest areas are</p>
+        <ul class="interests">
+          {themes.map((t) => (
+            <li>
+              <a class={`interest ${t.id}`} href={`?area=${t.id}#research`} data-area-link={t.id}>
+                <i class={`dot ${t.id}`} aria-hidden="true"></i>
+                <span class="tl">{t.data.tagline}</span>
+                <span class="kw">({t.data.keyword})</span>
+                <Icon name="arrow-down-right" size={18} class="go" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="hero-side">
+        <figure class="portrait">
+          <img src="/profile.jpg" width="512" height="512" alt={`Portrait of ${me.name}`} />
+        </figure>
+        <div class="side-actions">
+          <a class="pill light" href={me.links.find((l) => l.label === 'Google Scholar')?.url}><Icon name="scholar" />Google Scholar</a>
+          <a class="pill light" href={me.links.find((l) => l.label === 'GitHub')?.url}><Icon name="github" />GitHub</a>
+          <a class="pill ghost" href="/cv/"><Icon name="file-text" />CV</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Research -->
+  <section class="band research" id="research" data-scene aria-labelledby="research-h">
+    <Shapes shapes={[
+      { sides: 6, fill: 'var(--ax-blob)', ink: '#b0126f', x: 0.8, y: 0.06, size: 0.3, round: 0.3, spin: 0.8, phase: 1 },
+      { sides: 0, fill: 'var(--aied-blob)', ink: '#ffffff', x: 0.04, y: 0.72, size: 0.34, drift: 0.8, phase: 3 },
+    ]} />
+    <div class="wrap">
+      <h2 class="section-head" id="research-h" data-ink>Augmenting people, advancing society</h2>
+      <div class="venn-row">
+        <div class="venn" role="group" aria-label="Filter projects by research area">
+          {themes.map((t) => {
+            const n = projects.filter((p) => p.data.theme === t.id).length;
+            return (
+              <button type="button" class={`v-circle ${t.id}`} data-filter={t.id} aria-pressed="false"
+                data-title={t.data.tagline} data-kw={t.data.keyword} data-desc={t.data.summary}>
+                <span class="v-label"><b>{t.data.label}</b><small>{t.data.tagline}</small></span>
+              </button>
+            );
+          })}
+          <button type="button" class="v-core" data-filter="all" aria-pressed="true"
+            data-title="Human-centered AI" data-kw="" data-desc="Human-centered AI for an augmented society.">
+            <span class="core-text"><span>Human&#8209;centered</span> <span>AI</span></span>
+          </button>
+        </div>
+        <div class="v-info" aria-live="polite">
+          <h3><i class="dot" data-info-dot aria-hidden="true"></i><span data-info-title>Human-centered AI</span></h3>
+          <p class="v-kw" data-info-kw></p>
+          <p class="v-desc" data-info-desc>Human-centered AI for an augmented society.</p>
+          <p class="v-hint"><Icon name="mouse-pointer-click" size={16} />Pick a circle to see its projects</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Research projects">
+      <div class="track" data-track tabindex="0">
+        {projects.map((p) => (
+          <article class={`card ${p.data.theme}`} data-theme-item={p.data.theme}>
+            <Art art={p.data.art ?? p.id} theme={p.data.theme} />
+            <div class="card-body">
+              <p class="tags">
+                <span class={`tag ${p.data.theme}`}>{themeLabel.get(p.data.theme)}</span>
+                {p.data.ongoing && <span class="live"><i></i>Ongoing</span>}
+              </p>
+              <h3>{p.data.title}</h3>
+              <p class="sum">{p.data.summary}</p>
+              <p class="meta">
+                <span><Icon name="calendar" size={16} />{p.data.years}</span>
+                {p.data.partner && <span><Icon name="handshake" size={16} />{p.data.partner}</span>}
+                {p.data.funding && <span class="fund" title={`₩${p.data.funding.toLocaleString('en-US')}${p.data.fundingPer ? ` per ${p.data.fundingPer}` : ' in total'}`}><Icon name="banknote" size={16} />{usd(p.data.funding)}{p.data.fundingPer && ` / ${p.data.fundingPer}`}</span>}
+              </p>
+              {p.data.outputs.length > 0 && (
+                <p class="outs">
+                  {p.data.outputs.map((id) => {
+                    const pub = pubById.get(id);
+                    return pub && <a href={href(pub) ?? '#publications'}><Icon name="file-text" size={15} />{pub.short}</a>;
+                  })}
+                </p>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="wrap controls">
+        <button type="button" class="round" data-prev aria-label="Previous project"><Icon name="chevron-left" /></button>
+        <div class="progress" aria-hidden="true"><i data-progress></i></div>
+        <button type="button" class="round" data-next aria-label="Next project"><Icon name="chevron-right" /></button>
+      </div>
+      <p class="hint" aria-hidden="true"><Icon name="move-horizontal" size={16} />Drag or swipe</p>
+    </div>
+  </section>
+
+  <!-- Publications -->
+  <section class="band pubs-band" id="publications" data-scene aria-labelledby="pubs-h">
+    <Shapes shapes={[
+      { sides: 4, fill: 'var(--hci-blob)', ink: '#1a3aa8', x: 0.2, y: 0.14, size: 0.3, round: 0.45, spin: -1, phase: 0.7 },
+      { sides: 0, fill: 'var(--aied-blob)', ink: '#ffffff', x: 0.9, y: 0.3, size: 0.12, drift: 1.4, phase: 2.4 },
+    ]} />
+    <div class="wrap">
+      <h2 class="section-head" id="pubs-h" data-ink>From ideas to publications</h2>
+    </div>
+    <div class="carousel" data-carousel aria-roledescription="carousel" aria-label="Publications">
+      <div class="track paper-track" data-track tabindex="0">
+        {pubs.map((p, i) => (
+          <a class="paper" href={href(p.data) ?? '#all-pubs'}>
+            <svg class="paper-blob" viewBox="0 0 200 200" aria-hidden="true">
+              {i % 3 === 0 && <path d="M100 8l80 46v92l-80 46-80-46V54z" fill={themeBlob[p.data.theme]} />}
+              {i % 3 === 1 && <circle cx="100" cy="100" r="92" fill={themeBlob[p.data.theme]} />}
+              {i % 3 === 2 && <rect x="10" y="10" width="180" height="180" rx="56" fill={themeBlob[p.data.theme]} />}
+            </svg>
+            <span class="venue">{p.data.short.replace(/\s?\d{4}\b/, '')}<b>{p.data.year}</b></span>
+            {p.data.award && <span class="award"><Icon name="award" size={16} />{p.data.award}</span>}
+            <span class="ptitle">{p.data.title.split(':')[0]}</span>
+            <span class="open"><Icon name="arrow-up-right" size={18} /></span>
+          </a>
+        ))}
+      </div>
+      <div class="wrap controls">
+        <button type="button" class="round" data-prev aria-label="Previous paper"><Icon name="chevron-left" /></button>
+        <div class="progress" aria-hidden="true"><i data-progress></i></div>
+        <button type="button" class="round" data-next aria-label="Next paper"><Icon name="chevron-right" /></button>
+      </div>
+    </div>
+    <div class="wrap">
+      <details class="all-pubs" id="all-pubs">
+        <summary><Icon name="book-open" />All publications with authors<Icon name="chevron-down" class="chev" /></summary>
+        <PublicationList filterable={false} />
+      </details>
+    </div>
+  </section>
+
+  <!-- News -->
+  <section class="band news-band" id="news" data-scene aria-labelledby="news-h">
+    <Shapes shapes={[
+      { sides: 3, fill: 'var(--aied-blob)', ink: '#ffffff', x: 0.1, y: 0.2, size: 0.2, round: 0.35, spin: 1.2, phase: 5 },
+    ]} />
+    <div class="wrap news-grid">
+      <h2 class="section-head small" id="news-h" data-ink>Footprints</h2>
+      <ol class="news">
+        {news.map((n) => (
+          <li>
+            <span class={`ni k-${n.data.kind}`}><Icon name={newsIcon[n.data.kind]} size={20} /></span>
+            <time datetime={n.data.date}>{fmtDate(n.data.date)}</time>
+            <span class="nt">{n.data.url ? <a href={n.data.url}>{n.data.text}</a> : n.data.text}</span>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .dot.aied { background: var(--aied-blob); }
+  .dot.hci { background: var(--hci-blob); }
+  .dot.ax { background: var(--ax-blob); }
+
+  /* Hero */
+  .hero { position: relative; isolation: isolate; overflow: hidden; background: var(--night); color: #fff; min-height: min(100svh, 880px); display: grid; align-items: center; padding: 112px 0 72px; }
+  .hero-grid { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  h1 { margin: 0; font-size: clamp(52px, 6.6vw, 100px); font-weight: 450; letter-spacing: -0.045em; line-height: .95; white-space: nowrap; }
+  .role { margin: 18px 0 0; font-size: clamp(17px, 1.6vw, 20px); font-weight: 500; color: #b9cbff; }
+  .intro { margin: 14px 0 0; max-width: 40ch; font-size: clamp(17px, 1.5vw, 19px); line-height: 1.5; color: rgba(255,255,255,.86); }
+  .interest-label { margin: 36px 0 12px; font-size: 15px; color: rgba(255,255,255,.6); }
+  .interests { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; max-width: 520px; }
+  .interest {
+    display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 18px 0 20px; border-radius: 999px;
+    background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+    text-decoration: none; transition: background .25s, transform .25s var(--ease), color .25s;
+  }
+  .interest .dot { width: 12px; height: 12px; }
+  .tl { font-size: clamp(17px, 1.6vw, 20px); font-weight: 500; }
+  .kw { color: rgba(255,255,255,.6); font-size: 15px; }
+  .interest :global(.go) { margin-left: auto; opacity: .5; transition: transform .25s var(--ease), opacity .25s; }
+  .interest:hover { transform: translateX(6px); color: var(--night); }
+  .interest:hover .kw { color: rgba(13,19,38,.6); }
+  .interest:hover :global(.go) { opacity: 1; transform: translate(2px, 2px); }
+  .interest.aied:hover { background: var(--aied-blob); }
+  .interest.hci:hover { background: var(--hci-blob); }
+  .interest.ax:hover { background: var(--ax-blob); }
+  .hero-side { display: grid; justify-items: center; gap: 22px; }
+  .portrait { margin: 0; width: min(100%, 360px); padding: 12px; border-radius: 34px; background: #fff; transform: rotate(2.5deg); transition: transform .4s var(--ease); box-shadow: 0 30px 60px -30px rgba(0,0,0,.6); }
+  .portrait:hover { transform: rotate(0deg) translateY(-6px); }
+  .portrait img { display: block; width: 100%; height: auto; border-radius: 24px; }
+  .side-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .side-actions .pill { min-height: 44px; padding: 0 16px; font-size: 15px; gap: 7px; }
+  @media (max-width: 860px) {
+    .hero { padding-top: 96px; }
+    .hero-grid { grid-template-columns: 1fr; gap: 40px; }
+    .hero-side { order: -1; grid-template-columns: auto auto; align-items: end; justify-content: start; gap: 18px; }
+    .portrait { width: 150px; padding: 7px; border-radius: 24px; }
+    .portrait img { border-radius: 18px; }
+    .side-actions { flex-direction: column; align-items: flex-start; }
+  }
+
+  /* Bands */
+  .band { position: relative; overflow: hidden; padding: clamp(80px, 11vw, 150px) 0 clamp(56px, 7vw, 96px); }
+  .band > .wrap, .band > .carousel { position: relative; z-index: 1; }
+
+  /* Filters */
+  /* Venn of the three areas */
+  .venn-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: center; max-width: 1040px; margin: clamp(40px, 5vw, 64px) auto 0; }
+  .venn { position: relative; width: min(100%, 480px); aspect-ratio: 1; justify-self: end; container-type: inline-size; }
+  .v-circle {
+    position: absolute; width: 58%; aspect-ratio: 1; border-radius: 50%; border: 0; margin: 0; cursor: pointer;
+    display: flex; padding: 13%; font: inherit; color: var(--ink); mix-blend-mode: multiply;
+    transition: opacity .35s, transform .4s var(--ease), filter .35s;
+  }
+  .v-circle.aied { left: 3%; top: 3%; background: var(--aied-blob); align-items: flex-start; justify-content: flex-start; text-align: left; }
+  .v-circle.hci { right: 3%; top: 3%; background: var(--hci-blob); align-items: flex-start; justify-content: flex-end; text-align: right; }
+  .v-circle.ax { left: 21%; bottom: 1%; background: var(--ax-blob); align-items: flex-end; justify-content: center; text-align: center; }
+  @media (prefers-reduced-motion: no-preference) {
+    .v-circle { animation: vfloat 8s ease-in-out infinite; }
+    .v-circle.hci { animation-delay: -2.7s; }
+    .v-circle.ax { animation-delay: -5.3s; }
+  }
+  @keyframes vfloat { 0%, 100% { translate: 0 0; } 33% { translate: 6px -8px; } 66% { translate: -7px 5px; } }
+  .v-label { display: flex; flex-direction: column; gap: 2px; }
+  .v-label b { font-size: max(15px, 5.8cqi); font-weight: 600; letter-spacing: -0.02em; }
+  .v-label small { font-size: max(11px, 2.7cqi); opacity: .8; max-width: 12ch; }
+  @container (max-width: 380px) { .v-label small { display: none; } }
+  .v-circle:hover { transform: scale(1.04); }
+  .venn[data-active] .v-circle[aria-pressed='false'] { opacity: .28; filter: grayscale(.6); }
+  .venn[data-active] .v-circle[aria-pressed='true'] { transform: scale(1.05); }
+  .v-core {
+    position: absolute; left: 50%; top: 47%; transform: translate(-50%, -50%); width: 36%; aspect-ratio: 1; z-index: 2;
+    display: grid; place-items: center; padding: 8%; border: 0; border-radius: 50%; cursor: pointer;
+    background: var(--ink); color: #fff; font: inherit; font-size: 3.7cqi; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; text-align: center; overflow: hidden;
+    box-shadow: 0 0 0 6px var(--bg); transition: transform .35s var(--ease), box-shadow .35s;
+  }
+  .core-text span { white-space: nowrap; }
+  .v-core:hover { transform: translate(-50%, -50%) scale(1.05); }
+  .v-core[aria-pressed='true'] { box-shadow: 0 0 0 6px var(--bg), 0 0 0 8px var(--ink); }
+  .v-info h3 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: clamp(30px, 3.4vw, 46px); font-weight: 450; letter-spacing: -0.03em; line-height: 1.08; }
+  .v-info h3 .dot { width: 14px; height: 14px; background: var(--ink); }
+  .v-info h3 .dot:not(.aied):not(.hci):not(.ax) { display: none; }
+  .v-info h3 .dot.aied { background: var(--aied-blob); }
+  .v-info h3 .dot.hci { background: var(--hci-blob); }
+  .v-info h3 .dot.ax { background: var(--ax-blob); }
+  .v-kw { margin: 6px 0 0; color: var(--muted); font-size: 16px; min-height: 0; }
+  .v-kw:empty { display: none; }
+  .v-desc { margin: 14px 0 0; font-size: 19px; line-height: 1.45; max-width: 30ch; }
+  .v-count, .v-hint { display: flex; align-items: center; gap: 8px; margin: 18px 0 0; font-size: 15px; font-weight: 500; }
+  .v-hint { margin-top: 20px; color: var(--muted); font-weight: 400; font-size: 14px; }
+  @media (max-width: 860px) {
+    .venn-row { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .venn { justify-self: center; width: min(100%, 360px); }
+    .v-info h3, .v-count, .v-hint { justify-content: center; }
+    .v-desc { margin-inline: auto; }
+    .v-label small { display: none; }
+  }
+
+  /* Carousel */
+  .carousel { margin-top: 28px; }
+  .track {
+    display: flex; gap: 24px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+    padding: 36px max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter))) 40px;
+    scroll-padding-inline: max(var(--gutter), calc((100vw - 1240px) / 2 + var(--gutter)));
+    scrollbar-width: none; cursor: grab; outline-offset: -3px;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .track.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
+  .track.dragging * { pointer-events: none; user-select: none; }
+  .card {
+    flex: 0 0 clamp(270px, 30vw, 340px); scroll-snap-align: start;
+    background: var(--paper); border-radius: 28px; padding: 14px; box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 18px 40px -24px rgba(0,0,0,.35);
+    transform: rotate(var(--r, 0deg)); transition: transform .35s var(--ease);
+  }
+  .card:nth-child(4n+1) { --r: -2deg; }
+  .card:nth-child(4n+2) { --r: 1.5deg; }
+  .card:nth-child(4n+3) { --r: -1deg; }
+  .card:nth-child(4n) { --r: 2deg; }
+  .card:hover { transform: rotate(0deg) translateY(-8px); }
+  .card-body { padding: 16px 8px 8px; }
+  .tags { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; }
+  .tag { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .tag.aied { background: var(--aied-tint); color: #1d46b8; }
+  .tag.hci { background: var(--hci-tint); color: #9a1f52; }
+  .tag.ax { background: var(--ax-tint); color: #0b6a3c; }
+  .live { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: #1fbf6b; animation: beat 1.8s ease-in-out infinite; }
+  @keyframes beat { 50% { box-shadow: 0 0 0 5px rgba(31, 191, 107, .2); } }
+  .card h3 { margin: 0; font-size: 22px; font-weight: 500; letter-spacing: -0.01em; line-height: 1.2; }
+  .sum { margin: 6px 0 0; color: var(--muted); font-size: 15.5px; line-height: 1.4; }
+  .meta, .outs { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .meta span, .outs a { display: inline-flex; align-items: center; gap: 5px; }
+  .meta .fund { color: var(--ink); font-weight: 500; }
+  .outs { margin-top: 10px; }
+  .outs a { color: var(--ink); text-decoration: none; padding: 4px 10px; border-radius: 999px; background: #f1efea; }
+  .outs a:hover { background: var(--ink); color: #fff; }
+  .controls { display: flex; align-items: center; justify-content: center; gap: 18px; }
+  .progress { width: clamp(80px, 16vw, 180px); height: 4px; border-radius: 4px; background: var(--rule); overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 30%; border-radius: 4px; background: var(--ink); transition: transform .2s, width .2s; }
+  .hint { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 14px 0 0; color: var(--muted); font-size: 13px; }
+  @media (hover: hover) and (pointer: fine) { .hint { display: none; } }
+
+  /* Publication cards */
+  .paper-track { padding-top: 48px; }
+  .paper {
+    position: relative; flex: 0 0 clamp(250px, 24vw, 300px); aspect-ratio: 3 / 4; scroll-snap-align: start; overflow: hidden;
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 22px;
+    border-radius: 28px; background: #202020; color: #fff; text-decoration: none;
+    transition: transform .35s var(--ease);
+  }
+  .paper:hover { transform: translateY(-8px); }
+  .paper-blob { position: absolute; width: 58%; top: 7%; right: -12%; transition: transform .6s var(--ease); }
+  .paper:hover .paper-blob { transform: rotate(18deg) scale(1.06); }
+  .venue { position: relative; display: flex; flex-direction: column; font-size: clamp(30px, 3vw, 40px); font-weight: 500; letter-spacing: -0.03em; line-height: 1; }
+  .venue b { font-weight: 400; font-size: 18px; letter-spacing: 0; opacity: .7; margin-top: 8px; }
+  .award { position: relative; align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 999px; background: var(--sun); color: #3d2a00; font-size: 13px; font-weight: 600; }
+  .ptitle { position: relative; font-size: 16px; line-height: 1.35; opacity: .92; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .open { position: absolute; top: 18px; left: 18px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.14); }
+
+  .all-pubs { margin: 40px auto 0; max-width: 980px; background: var(--paper); border-radius: 28px; padding: 0 clamp(18px, 3vw, 36px); }
+  .all-pubs summary { display: flex; align-items: center; gap: 12px; min-height: 72px; cursor: pointer; list-style: none; font-size: 18px; font-weight: 500; }
+  .all-pubs summary::-webkit-details-marker { display: none; }
+  .all-pubs :global(.chev) { margin-left: auto; transition: transform .25s; }
+  .all-pubs[open] :global(.chev) { transform: rotate(180deg); }
+  .all-pubs[open] { padding-bottom: 32px; }
+
+  /* News */
+  .news-band { background: var(--paper); border-radius: 40px 40px 0 0; }
+  .news-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px; align-items: start; }
+  .section-head.small { text-align: left; font-size: clamp(40px, 5vw, 72px); margin: 0; }
+  .news { list-style: none; margin: 0; padding: 0; }
+  .news li { display: grid; grid-template-columns: 44px 92px minmax(0, 1fr); align-items: center; gap: 16px; padding: 16px 0; border-bottom: 1px solid var(--rule); }
+  .news li:first-child { padding-top: 0; }
+  .ni { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; }
+  .ni.k-paper { background: var(--aied-tint); color: #1d46b8; }
+  .ni.k-talk { background: var(--hci-tint); color: #9a1f52; }
+  .ni.k-award { background: #ffefc2; color: #7a5200; }
+  .ni.k-patent { background: var(--ax-tint); color: #0b6a3c; }
+  .news time { color: var(--muted); font-size: 15px; }
+  .nt a { text-underline-offset: 4px; }
+  @media (max-width: 860px) {
+    .news-grid { grid-template-columns: 1fr; gap: 28px; }
+    .news li { grid-template-columns: 44px minmax(0, 1fr); gap: 4px 14px; }
+    .news time { grid-column: 2; grid-row: 1; font-size: 13px; }
+    .nt { grid-column: 2; }
+    .ni { grid-row: span 2; }
+  }
+</style>
+
+<script>
+  // Drag-to-scroll carousels with buttons, keyboard arrows, and a progress bar.
+  document.querySelectorAll<HTMLElement>('[data-carousel]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-track]')!;
+    const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
+    const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const bar = root.querySelector<HTMLElement>('[data-progress]')!;
+    const step = () => {
+      const first = [...track.children].find((c) => !(c as HTMLElement).hidden) as HTMLElement | undefined;
+      return first ? first.getBoundingClientRect().width + 24 : 320;
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const ratio = max > 0 ? track.clientWidth / track.scrollWidth : 1;
+      bar.style.width = `${Math.max(ratio * 100, 12)}%`;
+      bar.style.transform = `translateX(${max > 0 ? (track.scrollLeft / max) * ((1 / Math.max(ratio, .12)) - 1) * 100 : 0}%)`;
+      prev.disabled = track.scrollLeft < 4;
+      next.disabled = track.scrollLeft > max - 4;
+    };
+    prev.addEventListener('click', () => track.scrollBy({ left: -step() }));
+    next.addEventListener('click', () => track.scrollBy({ left: step() }));
+    track.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); track.scrollBy({ left: step() }); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); track.scrollBy({ left: -step() }); }
+    });
+
+    let startX = 0, startLeft = 0, moved = false, down = false;
+    track.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      down = true; moved = false; startX = e.clientX; startLeft = track.scrollLeft;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) { moved = true; track.classList.add('dragging'); }
+      if (moved) track.scrollLeft = startLeft - dx;
+    });
+    addEventListener('pointerup', () => {
+      if (!down) return;
+      down = false;
+      if (moved) {
+        track.classList.remove('dragging');
+        const s = step();
+        track.scrollTo({ left: Math.round(track.scrollLeft / s) * s });
+      }
+    });
+    track.addEventListener('click', (e) => { if (moved) { e.preventDefault(); moved = false; } }, true);
+    (root as any).__update = update;
+    update();
+  });
+
+  // Area filter for the research cards.
+  const research = document.querySelector<HTMLElement>('#research')!;
+  const chips = [...research.querySelectorAll<HTMLButtonElement>('[data-filter]')];
+  const venn = research.querySelector<HTMLElement>('.venn')!;
+  const info = {
+    title: research.querySelector<HTMLElement>('[data-info-title]')!,
+    kw: research.querySelector<HTMLElement>('[data-info-kw]')!,
+    desc: research.querySelector<HTMLElement>('[data-info-desc]')!,
+    dot: research.querySelector<HTMLElement>('[data-info-dot]')!,
+  };
+  const track = research.querySelector<HTMLElement>('[data-track]')!;
+  function applyArea(area: string) {
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === area)));
+    if (area === 'all') delete venn.dataset.active; else venn.dataset.active = area;
+    track.querySelectorAll<HTMLElement>('[data-theme-item]').forEach((el) => (el.hidden = area !== 'all' && el.dataset.themeItem !== area));
+    const chip = chips.find((c) => c.dataset.filter === area)!;
+    info.title.textContent = chip.dataset.title ?? '';
+    info.kw.textContent = chip.dataset.kw ? `(${chip.dataset.kw})` : '';
+    info.desc.textContent = chip.dataset.desc ?? '';
+    info.dot.className = `dot ${area === 'all' ? '' : area}`;
+    track.scrollTo({ left: 0, behavior: 'auto' });
+    (research.querySelector('[data-carousel]') as any).__update?.();
+    const url = new URL(location.href);
+    if (area === 'all') url.searchParams.delete('area'); else url.searchParams.set('area', area);
+    history.replaceState(null, '', url);
+  }
+  chips.forEach((c) => c.addEventListener('click', () => applyArea(c.dataset.filter!)));
+  document.querySelectorAll<HTMLAnchorElement>('[data-area-link]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      applyArea(a.dataset.areaLink!);
+      research.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }),
+  );
+  const initial = new URLSearchParams(location.search).get('area');
+  if (initial && chips.some((c) => c.dataset.filter === initial)) applyArea(initial);
+
+</script>

@@ -1,0 +1,118 @@
+# CV-only items. section: education | patents | honors | earlier | skills
+
+- id: edu-phd
+  section: education
+  title: Ph.D. Student, Applied Artificial Intelligence
+  detail: Seoul National University of Science and Technology (SeoulTech), advised by Prof. Kyoungwon Seo
+  period: Mar 2025 – present
+  order: 1
+- id: edu-ms
+  section: education
+  title: M.S., Applied Artificial Intelligence
+  detail: Seoul National University of Science and Technology (SeoulTech), advised by Prof. Kyoungwon Seo
+  period: Mar 2023 – Feb 2025
+  order: 2
+- id: edu-bed
+  section: education
+  title: B.Ed., Computer Education
+  detail: Catholic Kwandong University
+  period: 2019 – 2023
+  order: 3
+
+- id: pat-1
+  section: patents
+  title: Method and apparatus for generating student competency report using artificial intelligence technology
+  detail: KR Patent 10-3057752, registered
+  period: 2026
+  order: 1
+
+- id: hon-ai-seoultech
+  section: honors
+  title: AI SeoulTech Graduate Scholarship, Seoul Scholarship Foundation
+  detail: Doctoral track, ₩20,000,000 over one year
+  period: 2025 – 2026
+  order: 0
+- id: hon-intl
+  section: honors
+  title: International Joint Research Scholarship, SeoulTech
+  detail: ₩5,000,000
+  period: 2026
+  order: 1
+- id: hon-future
+  section: honors
+  title: Future Talent Scholarship, SeoulTech
+  detail: Full tuition (2023–2024), 70% tuition (2025–2026)
+  period: 2023 – 2026
+  order: 2
+- id: hon-hcik25
+  section: honors
+  title: Best Paper Award, HCI Korea
+  detail: ArguePro
+  period: 2025
+  order: 3
+- id: hon-gw-startup
+  section: honors
+  title: Encouragement Award, GW Startup Club
+  detail: Puzzle Block
+  period: 2022
+  order: 2
+- id: hon-ruck
+  section: honors
+  title: Regional Contribution Award, RUCK Local Startup Lab
+  detail: ETTA Sinabro
+  period: 2021
+  order: 3
+- id: hon-kstartup
+  section: honors
+  title: Finalist, K-Startup Youth League
+  detail: ETTA Sinabro
+  period: 2021
+  order: 4
+- id: hon-club
+  section: honors
+  title: Excellence Award, Departmental Club Competition
+  detail: Include club (also 2019, College of Education)
+  period: 2021
+  order: 5
+
+- id: ear-include
+  section: earlier
+  title: Include club
+  detail: Founded and led a study club for C, Python, and Arduino; built a job-info platform for pre-service teachers.
+  period: 2019 – 2022
+  order: 1
+- id: ear-sinabro
+  section: earlier
+  title: ETTA Sinabro
+  detail: Student startup building a content and community platform for teachers. CEO.
+  period: 2021
+  order: 2
+- id: ear-trosar
+  section: earlier
+  title: TROSAR
+  detail: Research on a software development methodology.
+  period: 2021
+  order: 3
+- id: ear-puzzle
+  section: earlier
+  title: Puzzle Block
+  detail: Student startup project. Project manager.
+  period: 2022
+  order: 4
+- id: ear-evcharger
+  section: earlier
+  title: evCharger
+  detail: Siting EV chargers from public traffic data; led to a KCI paper on cleaning public data.
+  period: 2022
+  order: 5
+
+- id: sk-lang
+  section: skills
+  title: Languages
+  detail: Python, R, C, JavaScript (Node.js)
+  order: 1
+- id: sk-data
+  section: skills
+  title: Data & infra
+  detail: MySQL, MariaDB, Azure SQL, GCP, AWS, Azure, Linux, Git
+  order: 2

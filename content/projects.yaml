@@ -1,0 +1,88 @@
+# Research projects. Keep `summary` short: one line, about ten words.
+# `outputs` lists publication ids from publications.yaml.
+# `art` picks the card illustration (see src/components/Art.astro). Defaults to the id.
+# `funding` is the grant size in KRW (add `fundingPer: semester` for per-term support). The card shows it in USD (rate in src/lib/money.ts).
+
+# --- AIED ---
+- id: over-reliance
+  title: Over-reliance in AI writing
+  theme: aied
+  years: 2024 – now
+  ongoing: true
+  partner: AI SeoulTech Scholarship
+  funding: 20000000
+  summary: When do students hand their thinking to a chatbot?
+  outputs: [aied26-ws, chi25-lbw, hcik25-active, chi24-ws]
+  order: 1
+- id: arguepro
+  title: ArguePro
+  theme: aied
+  years: 2024 – 2025
+  summary: A chatbot that trains argumentation through active learning.
+  outputs: [hcik25-arguepro]
+  order: 2
+- id: essay-scoring
+  title: Rubrics for LLM scoring
+  theme: aied
+  years: 2025 – 2026
+  summary: One rubric for more reliable LLM essay scoring.
+  outputs: [hcik26-rubric]
+  order: 3
+- id: teacher-copilot
+  title: Competency reports
+  theme: aied
+  years: 2023 – 2025
+  partner: IITP (MSIT)
+  funding: 1000000000
+  summary: A teacher copilot that drafts competency reports. Patented.
+  outputs: [iceic25-report]
+  order: 4
+
+# --- HCI ---
+- id: a11yauditor
+  title: A11yAuditor
+  theme: hci
+  years: 2025 – now
+  ongoing: true
+  partner: NRF
+  funding: 100000000
+  summary: An agent that audits web accessibility like an expert.
+  order: 1
+- id: screen-reader-agent
+  title: Screen reader agent
+  theme: hci
+  years: 2026 – now
+  ongoing: true
+  summary: An LLM agent that browses the way screen reader users do.
+  order: 2
+- id: subgoal-viz
+  title: Subgoal code view
+  theme: hci
+  years: 2026 – now
+  ongoing: true
+  summary: Groups AI-written code into labeled subgoals people can check.
+  order: 3
+
+# --- AX ---
+- id: data-wrangling
+  title: Intent check in data wrangling
+  theme: ax
+  years: 2026 – now
+  ongoing: true
+  summary: Helps people catch when an agent misreads their intent.
+  order: 1
+- id: manufacturing-workflow
+  title: Human–AI handoffs
+  theme: ax
+  years: 2026 – now
+  ongoing: true
+  summary: Clear points where control passes between AI and people.
+  order: 2
+- id: isens-qc
+  title: Sensor QC agent
+  theme: ax
+  years: 2026
+  partner: i-SENS
+  funding: 80000000
+  summary: An AI agent for blood-glucose quality control.
+  order: 3

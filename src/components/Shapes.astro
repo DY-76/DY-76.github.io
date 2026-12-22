@@ -1,0 +1,27 @@
+---
+// Moving background shapes for one section.
+// Each shape slowly drifts, turns and changes form, reacts to scroll,
+// and recolors any [data-ink] text in the same section where the two overlap.
+// The engine lives in src/scripts/shapes.ts.
+export interface Shape {
+  sides: number;      // 0 = circle, 3 = triangle, 4 = square, 6 = hexagon
+  fill: string;       // shape color
+  ink: string;        // text color where text crosses this shape
+  x: number; y: number; // center, as a fraction of the section's width and height
+  size: number;       // diameter, as a fraction of the section width (capped at 1400px)
+  round?: number;     // 0 = sharp corners, 1 = circle
+  spin?: number;      // turning speed and direction
+  drift?: number;     // how far it wanders
+  scroll?: number;    // how strongly it follows scrolling
+  phase?: number;     // offset so shapes do not move in step
+}
+interface Props { shapes: Shape[]; pointer?: boolean }
+const { shapes, pointer = false } = Astro.props;
+---
+<svg class="shapes" data-shapes={JSON.stringify(shapes)} data-pointer={pointer ? '' : undefined} aria-hidden="true" focusable="false">
+  {shapes.map((s) => <path fill={s.fill} />)}
+</svg>
+
+<style>
+  .shapes { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; overflow: visible; }
+</style>

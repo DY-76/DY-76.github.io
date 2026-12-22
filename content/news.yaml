@@ -1,0 +1,39 @@
+# News, newest first. date: YYYY-MM, YYYY when the month is not known, or a span like 2023–2026
+# kind picks the icon: paper | talk | award | patent
+# Scholarships: "Selected for the ... Scholarship (amount in USD at 1,500 KRW, years)."
+- id: n-2026-12-patent
+  date: 2026-12
+  kind: patent
+  text: Patent registered for AI-generated competency reports.
+- id: n-2026-07-aied
+  date: 2026-07
+  kind: talk
+  text: Talk at the HAI-Agency Workshop, AIED 2026.
+  url: https://hai.seoultech.ac.kr/board/news/264.html
+- id: n-2026-intl-scholarship
+  date: 2026
+  kind: award
+  text: Selected for the SeoulTech International Joint Research Scholarship ($3.3K, 2026).
+- id: n-2025-11-scholarship
+  date: 2025-11
+  kind: award
+  text: Selected for the AI SeoulTech Graduate Scholarship ($13K, 2025–2026).
+  url: https://hai.seoultech.ac.kr/board/news/136.html
+- id: n-2025-04-chi-ws
+  date: 2025-04
+  kind: talk
+  text: Talk at the Augmented Educators and AI Workshop, CHI 2025.
+  url: https://hai.seoultech.ac.kr/board/news/121.html
+- id: n-2025-02-award
+  date: 2025-02
+  kind: award
+  text: Best Paper Award at HCI Korea 2025.
+- id: n-2024-05-chi-ws
+  date: 2024-05
+  kind: talk
+  text: Talk at the Education Workshop, CHI 2024.
+  url: https://hai.seoultech.ac.kr/board/news/88.html
+- id: n-2024-future-talent
+  date: 2023–2026
+  kind: award
+  text: Selected for the SeoulTech Future Talent Scholarship (full tuition 2023–2024, 70% tuition 2025–2026).

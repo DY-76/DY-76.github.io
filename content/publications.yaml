@@ -1,0 +1,77 @@
+# Publications. type: journal | conference | workshop | domestic
+# selected: true shows the paper on the home page.
+
+- id: aied26-ws
+  title: How AI Literacy Shapes Students' Engagement Goals in LLM-Assisted Writing
+  authors: [Dongyub Lee]   # TODO: add co-authors
+  venue: HAI-Agency Workshop at the International Conference on Artificial Intelligence in Education (AIED 2026)
+  short: AIED 2026 Workshop
+  year: 2026
+  type: workshop
+  theme: aied
+  selected: true
+
+- id: hcik26-rubric
+  title: "An Unified Quantitative-Qualitative Rubric: Enhancing the Reliability of LLM-based Automated Essay Scoring"
+  authors: [Dongyub Lee, Hyeonju Keum, Kyoungwon Seo]
+  venue: Proceedings of HCI Korea 2026, pp. 298–303
+  short: HCI Korea 2026
+  year: 2026
+  type: domestic
+  theme: aied
+  url: https://www.dbpia.co.kr/journal/articleDetail?nodeId=NODE12745799
+
+- id: chi25-lbw
+  title: How Students' Self-Regulated Learning Abilities Influence Intents and Engagement Goals in Chatbot-Assisted Writing
+  authors: [Dongyub Lee, Sabin Lee, Sidney S. Fels, Kyoungwon Seo]
+  venue: Extended Abstracts of the CHI Conference on Human Factors in Computing Systems (CHI EA '25), Late-Breaking Work
+  short: CHI 2025 LBW
+  year: 2025
+  type: conference
+  theme: aied
+  doi: 10.1145/3706599.3719911
+  url: https://dl.acm.org/doi/10.1145/3706599.3719911
+  selected: true
+
+- id: iceic25-report
+  title: "How Large Language Models are Transforming Teachers' Assessment of Student Competency: A Case Study on LLM-Based Report Writing"
+  authors: [Dongyub Lee, Daejung Kim, Martin Loeser, Kyoungwon Seo]
+  venue: International Conference on Electronics, Information, and Communication (ICEIC 2025)
+  short: ICEIC 2025
+  year: 2025
+  type: conference
+  theme: aied
+  doi: 10.1109/ICEIC64972.2025.10879736
+  url: https://ieeexplore.ieee.org/abstract/document/10879736
+  selected: true
+
+- id: hcik25-arguepro
+  title: "ArguePro: Enhancing Argumentation Skills through Active Learning with Chatbots"
+  authors: [Sabin Lee, Dongyub Lee, Kyoungwon Seo]
+  venue: Proceedings of HCI Korea 2025
+  short: HCI Korea 2025
+  year: 2025
+  type: domestic
+  theme: aied
+  award: Best Paper Award
+  url: https://www.dbpia.co.kr/pdf/pdfView.do?nodeId=NODE12131497
+
+- id: hcik25-active
+  title: "Active Learning with Chatbot: How Students Engage in Argumentative Writing with Chatbot"
+  authors: [Dongyub Lee, Sabin Lee, Kyoungwon Seo]
+  venue: Proceedings of HCI Korea 2025
+  short: HCI Korea 2025
+  year: 2025
+  type: domestic
+  theme: aied
+  url: https://drive.google.com/file/d/1-e0tLoYmY9AT6Zh4zu1tRlzQsP6MVZJ8/view
+
+- id: chi24-ws
+  title: "Effects of Engaging in Active Writing with Chatbot on Students' Critical Thinking and Self-Efficacy"
+  authors: [Dongyub Lee]   # TODO: add co-authors
+  venue: Education Workshop at the CHI Conference on Human Factors in Computing Systems (CHI 2024)
+  short: CHI 2024 Workshop
+  year: 2024
+  type: workshop
+  theme: aied
+  url: https://hai.seoultech.ac.kr/board/news/88.html

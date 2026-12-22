@@ -1,0 +1,18 @@
+# Basic profile. Shown on the home page and the CV.
+- id: me
+  name: Dongyub Lee
+  role: Ph.D. Student
+  affiliation: HAI Lab, Seoul National University of Science and Technology (SeoulTech)
+  location: Seoul, Korea
+  statement: I study how people rely on, check, and steer AI agents.
+  intro: Advised by Prof. Kyoungwon Seo, I study how people rely on, check, and steer AI agents, and I build agents that keep people in control of the work.
+  email: dy_lee@seoultech.ac.kr
+  links:
+    - label: Google Scholar
+      url: https://scholar.google.com/citations?user=2mKKTmQAAAAJ
+    - label: GitHub
+      url: https://github.com/DY-76
+    - label: LinkedIn
+      url: https://www.linkedin.com/in/dy76
+    - label: HAI Lab
+      url: https://hai.seoultech.ac.kr
