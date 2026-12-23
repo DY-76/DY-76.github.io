@@ -1,6 +1,6 @@
 # dy-76.github.io
 
-Personal academic site of Dongyub Lee. Built with Astro and deployed to GitHub Pages on every push to `main`.
+Personal academic site of Dongyub Lee (https://DY-76.github.io). Built with Astro and deployed to GitHub Pages on every push to `main`.
 
 ## Updating
 
